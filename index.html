@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SkyMusic</title>
+<style>
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(to right, #0f2027, #203a43, #2c5364);
+    color: #fff;
+}
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 30px;
+    background: rgba(0,0,0,0.5);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.7);
+}
+header h1 { font-size: 24px; letter-spacing: 1px; }
+nav button, label.upload-btn {
+    background: #1db954;
+    border: none;
+    padding: 10px 20px;
+    margin-left: 10px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.3s;
+}
+nav button:hover, label.upload-btn:hover { background: #1ed760; }
+main { display: flex; flex-direction: column; align-items: center; padding: 30px; }
+.player {
+    width: 90%; max-width: 600px;
+    background: rgba(255,255,255,0.1);
+    padding: 20px;
+    border-radius: 20px;
+    text-align: center;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.6);
+    margin-bottom: 30px;
+}
+.player audio { width: 100%; margin-top: 15px; }
+.playlist { width: 90%; max-width: 600px; display: flex; flex-direction: column; gap: 10px; }
+.track {
+    background: rgba(255,255,255,0.05);
+    padding: 10px 15px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: 0.3s;
+    display: flex;
+    justify-content: space-between;
+}
+.track:hover { background: rgba(255,255,255,0.2); }
+.track.active { background: #1db954; color: #000; font-weight: bold; }
+input[type="file"] { display: none; }
+label.upload-btn { display: inline-block; }
+.radio-container { width: 90%; max-width: 600px; margin-bottom: 30px; }
+</style>
+</head>
+<body>
+<header>
+    <h1>SkyMusic</h1>
+    <nav>
+        <button onclick="togglePlaylist()">Плейлист</button>
+        <label class="upload-btn">
+            Загрузить
+            <input type="file" id="fileInput" accept="audio/*" multiple>
+        </label>
+    </nav>
+</header>
+<main>
+    <div class="player">
+        <h2 id="currentTrack">Выберите трек</h2>
+        <audio id="audioPlayer" controls></audio>
+    </div>
+
+    <div class="radio-container">
+        <h2>Радио онлайн</h2>
+        <div class="RP-SCRIPT">
+            <a class="RP-LINK" href="https://radiopotok.ru/">Радио онлайн</a>
+        </div>
+        <script defer src="https://radiopotok.ru/f/script6/d1c1bd58666caab796a1a26b12b8bc70a0f8e5e41d7b46187c2148e0ca848487.js" charset="UTF-8"></script>
+    </div>
+
+    <div class="playlist" id="playlist"></div>
+</main>
+
+<script>
+let audioPlayer = document.getElementById('audioPlayer');
+let playlistDiv = document.getElementById('playlist');
+let currentTrackLabel = document.getElementById('currentTrack');
+let tracks = [];
+let currentIndex = -1;
+
+document.getElementById('fileInput').addEventListener('change', function(e) {
+    const files = Array.from(e.target.files);
+    files.forEach(file => {
+        const url = URL.createObjectURL(file);
+        tracks.push({name: file.name, url});
+    });
+    renderPlaylist();
+});
+
+function renderPlaylist() {
+    playlistDiv.innerHTML = '';
+    tracks.forEach((track, index) => {
+        const trackDiv = document.createElement('div');
+        trackDiv.className = 'track' + (index === currentIndex ? ' active' : '');
+        trackDiv.innerHTML = `<span>${track.name}</span><button onclick="downloadTrack(${index})">Скачать</button>`;
+        trackDiv.onclick = () => playTrack(index);
+        playlistDiv.appendChild(trackDiv);
+    });
+}
+
+function playTrack(index) {
+    currentIndex = index;
+    audioPlayer.src = tracks[index].url;
+    currentTrackLabel.textContent = tracks[index].name;
+    audioPlayer.play();
+    renderPlaylist();
+}
+
+function togglePlaylist() {
+    playlistDiv.style.display = playlistDiv.style.display === 'none' ? 'flex' : 'none';
+}
+
+function downloadTrack(index) {
+    const link = document.createElement('a');
+    link.href = tracks[index].url;
+    link.download = tracks[index].name;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+
+playlistDiv.style.display = 'flex';
+</script>
+</body>
+</html>
